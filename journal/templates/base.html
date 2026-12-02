@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Электронный журнал{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'journal/css/styles.css' %}">
+</head>
+<body>
+    <nav>
+        <ul>
+            <!-- Меню из контекстного процессора (Главная, О системе, Контакты и т.д.) -->
+            {% for item in menu %}
+                <li><a href="{% url item.url_name %}">{{ item.title }}</a></li>
+            {% endfor %}
+
+            <!-- Регистрация (показывается только тем, кто не вошел) -->
+            {% if not user.is_authenticated %}
+                <li><a href="{% url 'register' %}">Регистрация</a></li>
+            {% endif %}
+
+            <!-- Личный кабинет (показывается только студентам, у которых нет роли преподавателя) -->
+            {% if user.is_authenticated and user.is_student and not user.is_teacher %}
+                <li><a href="{% url 'profile' %}">Мой профиль</a></li>
+            {% endif %}
+
+            <!-- Кнопки преподавателя (посещаемость и статистика) -->
+            {% if user.is_authenticated and user.is_teacher %}
+                <li><a href="{% url 'attendance_add' %}">Отметить посещаемость</a></li>
+                <li><a href="{% url 'attendance_stats' %}">Статистика</a></li>
+            {% endif %}
+
+            <!-- Вход / Выход -->
+            {% if user.is_authenticated %}
+                <li>
+                    <form method="post" action="{% url 'logout' %}" class="logout-form" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Выйти ({{ user.username }})</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Вход</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Электронный журнал посещаемости, 2025</p>
+    </footer>
+</body>
+</html>
